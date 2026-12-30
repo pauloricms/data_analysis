@@ -235,6 +235,13 @@ def page_analise_faturamento(df_pedido, df_itens):
     top_x = st.sidebar.slider("Selecione o Top X para visualizar:", min_value=5, max_value=50, value=10)
     calcular_com_desconto = st.sidebar.checkbox("Calcular faturamento líquido (considerando desconto)")
 
+    st.markdown(f"""
+        <div style="text-align: center; padding-top: 10px;">
+            <p style="font-size: 20px; margin-bottom: 0;">Faturamento Total</p>
+            <p style="font-size: 32px; font-weight: bold;">R$ {df_pedido_filtrado['Valor de NF (R$)'].sum():,.2f}</p>
+        </div>
+        """, unsafe_allow_html=True)
+    
     if calcular_com_desconto:
         st.info("Visualizando faturamento líquido estimado (preço do item - desconto médio do item).")
         df_financeiro_itens['faturamento'] = df_financeiro_itens['price'] * (1 - df_financeiro_itens['desconto_calculado']/100)
@@ -244,13 +251,6 @@ def page_analise_faturamento(df_pedido, df_itens):
 
     preco_por_categoria = df_financeiro_itens.groupby('material_category')['faturamento'].sum().sort_values(ascending=False)
     preco_por_nome = df_financeiro_itens.groupby('material_name')['faturamento'].sum().sort_values(ascending=False)
-
-    st.markdown(f"""
-        <div style="text-align: center; padding-top: 10px;">
-            <p style="font-size: 20px; margin-bottom: 0;">Faturamento Total</p>
-            <p style="font-size: 32px; font-weight: bold;">R$ {df_pedido_filtrado['Valor de NF (R$)'].sum():,.2f}</p>
-        </div>
-        """, unsafe_allow_html=True)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(25, 12))
 
@@ -413,7 +413,8 @@ def page_analise_cancelamento(df_pedido, df_itens, df_supply):
         ax1.bar_label(ax1.containers[0], fmt='%.1f%%')
         st.pyplot(fig1, width='stretch')
 
-        st.info("Em cada Estado do item na Supply Chain, a quantidade de Produtos com Estoque Crítico.")
+        st.info("Em cada Estado do item na Supply Chain, a quantidade de Produtos Zerados.")
+        
 
     with col2:
         st.write(f"**Estoque Crítico (Top {X} com menor cobertura)**")
@@ -431,7 +432,7 @@ def page_analise_cancelamento(df_pedido, df_itens, df_supply):
         ax2.bar_label(ax2.containers[0], fmt='%.1f%%')
         st.pyplot(fig2, width='stretch')
 
-        st.info("Em cada Estado do item na Supply Chain, a quantidade de Produtos Zerados.")
+        st.info("Em cada Estado do item na Supply Chain, a quantidade de Produtos com Estoque Crítico.")
 
     st.write("---")
 
